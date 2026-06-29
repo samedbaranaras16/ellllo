@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elif'in Macerası</title>
+    <style>
+        /* --- KİNETİK VE PASTEL TASARIM AYARLARI --- */
+        body {
+            background: linear-gradient(135deg, #fde4ec 0%, #f3e5f5 100%);
+            color: #5d4037;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            transition: background 1s ease;
+        }
+
+        #background-emojis {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .floating-emoji {
+            position: absolute;
+            bottom: -100px;
+            animation: floatUp infinite linear;
+            opacity: 0.6;
+            filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.1));
+        }
+
+        /* 2027 Easter Egg İkonu (Gizli) */
+        #easter-egg-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 20px;
+            opacity: 0.2;
+            z-index: 10;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .container {
+            max-width: 400px;
+            width: 90%;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 15px 35px rgba(220, 180, 200, 0.25);
+            z-index: 2;
+            position: relative;
+            animation: screenIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        h1 { font-size: 26px; margin-bottom: 10px; color: #d88eb5; }
+        p { font-size: 16px; color: #705d76; line-height: 1.5; font-weight: 500; }
+        
+        input {
+            width: 80%;
+            padding: 14px;
+            margin: 20px 0;
+            border-radius: 18px;
+            border: 2px solid #e5c4d5;
+            background: rgba(255, 255, 255, 0.9);
+            color: #705d76;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        input:focus { border-color: #c0a3c5; transform: scale(1.02); }
+
+        button {
+            background-color: #c0a3c5;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 16px;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 6px 20px rgba(192, 163, 197, 0.4);
+        }
+        button:hover { background-color: #a88cb0; transform: translateY(-3px) scale(1.03); }
+        button:active { transform: translateY(-1px) scale(0.98); }
+        
+        .hidden { display: none !important; }
+        
+        .photo-gallery {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 15px 5px;
+            scroll-snap-type: x mandatory;
+            margin-bottom: 15px;
+            scrollbar-width: none;
+        }
+        .photo-gallery::-webkit-scrollbar { display: none; }
+        .photo-gallery img {
+            width: 220px;
+            height: 270px;
+            object-fit: cover;
+            border-radius: 20px;
+            scroll-snap-align: center;
+            border: 4px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 20px rgba(192, 163, 197, 0.2);
+        }
+
+        #radar-circle {
+            width: 140px;
+            height: 140px;
+            border: 4px solid #c0a3c5;
+            border-radius: 50%;
+            margin: 25px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #d88eb5;
+            background: rgba(255, 255, 255, 0.5);
+            position: relative;
+            animation: radarPulse 2s infinite ease-out;
+            z-index: 2;
+        }
+
+        /* --- APPLE MUSIC TASARIMI --- */
+        .apple-music-player {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-top: 20px;
+        }
+        .album-cover {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            margin-bottom: 15px;
+        }
+        .song-title { font-size: 20px; font-weight: bold; color: #333; margin: 0; }
+        .artist-name { font-size: 14px; color: #d88eb5; margin: 5px 0 15px 0; font-weight: 600; }
+        
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: #888;
+        }
+        .progress-bar {
+            flex-grow: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            background: #e5c4d5;
+            border-radius: 5px;
+            outline: none;
+        }
+        .progress-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #d88eb5;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .play-btn {
+            background: #d88eb5;
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px auto 0;
+            box-shadow: 0 8px 20px rgba(216, 142, 181, 0.4);
+            padding-left: 5px; /* Play ikonunu ortalamak için */
+        }
+
+        /* --- BEYAZ ARABA ANİMASYONU --- */
+        #car-transition {
+            position: absolute;
+            bottom: 20px;
+            left: -100px;
+            font-size: 50px;
+            z-index: 999;
+            pointer-events: none;
+            /* Emojiyi Şeker Beyazı yapmak için filtre */
+            filter: grayscale(100%) brightness(200%) drop-shadow(0px 5px 5px rgba(0,0,0,0.2));
+        }
+        .drive {
+            animation: driveAcross 1.5s ease-in-out forwards;
+        }
+
+        .floating-icon { font-size: 55px; margin-bottom: 10px; display: inline-block; animation: gentleFloat 3s infinite ease-in-out; }
+
+        @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; } }
+        @keyframes screenIn { to { transform: scale(1); opacity: 1; } }
+        @keyframes gentleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes radarPulse { 0% { box-shadow: 0 0 0 0 rgba(192, 163, 197, 0.4); } 70% { box-shadow: 0 0 0 20px rgba(192, 163, 197, 0); } 100% { box-shadow: 0 0 0 0 rgba(192, 163, 197, 0); } }
+        @keyframes driveAcross { 0% { left: -100px; transform: scaleX(1); } 50% { transform: scaleX(1.1) translateY(-5px); } 100% { left: 110vw; transform: scaleX(1); } }
+        .heartbeat { animation: heartbeatAnim 0.8s infinite !important; }
+        @keyframes heartbeatAnim { 0% { transform: scale(1); } 25% { transform: scale(1.1); } 50% { transform: scale(1); } 75% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- 2027 Easter Egg -->
+    <div id="easter-egg-btn" onclick="triggerEasterEgg()">✨</div>
+
+    <!-- Dinamik Emojiler -->
+    <div id="background-emojis"></div>
+
+    <!-- Beyaz Araba Animasyonu -->
+    <div id="car-transition" class="hidden">🛼</div>
+
+    <!-- 1. EKRAN: GAZİANTEP ŞİFRESİ -->
+    <div id="screen-password-antep" class="container">
+        <h1>Bölüm 1: Kilitli Kapı</h1>
+        <p>Gaziantep'te bulunan o gizli şifreyi girmelisin Kelebeğim 🦋</p>
+        <input type="text" id="password-antep-input" placeholder="Gaziantep şifresini yaz" autocomplete="off">
+        <br>
+        <button onclick="checkAntepPassword()">Kilidi Aç</button>
+        <p id="error-antep-msg" style="color: #e57373; display: none; margin-top: 10px; font-weight: bold;">Yanlış şifre, tekrar dene!</p>
+    </div>
+
+    <!-- 2. EKRAN: GAZİANTEP FİZİKSEL SÜRPRİZ -->
+    <div id="screen-gaziantep" class="container hidden">
+        <div class="floating-icon">🎁</div>
+        <h1>Şifre Doğru!</h1>
+        <p>Gaziantep maceramız kutlu olsun hayatım! Şimdi gözlerini telefondan ayır ve <b>sağ cebimdeki küçük paketi iste 🎁</b></p>
+        <p style="font-size: 13px; color: #a493a7; margin-top: 20px;">Hediyeni aldıktan sonra anılara yolculuk için butona tıkla.</p>
+        <button onclick="goToKonyaPassword()">Yola Çık 🦥</button>
+    </div>
+
+    <!-- 3. EKRAN: KONYA ŞİFRESİ -->
+    <div id="screen-password-konya" class="container hidden">
+        <div class="floating-icon">🔑</div>
+        <h1>Durak 2: Konya Kapısı</h1>
+        <p>Eveeet medeniyetler şehri Konyamıza döndük... Bu durağın kilidini açacak şifreyi girmelisin:</p>
+        <input type="text" id="password-konya-input" placeholder="Konya şifresini yaz" autocomplete="off">
+        <br>
+        <button onclick="checkKonyaPassword()">Şehre Giriş Yap</button>
+        <p id="error-konya-msg" style="color: #e57373; display: none; margin-top: 10px; font-weight: bold;">Yanlış şifre, tekrar dene!</p>
+    </div>
+
+    <!-- 4. EKRAN: KONYA ANILARI -->
+    <div id="screen-konya-gallery" class="container hidden">
+        <h1>Anı Tüneli 📸</h1>
+        <p>Antalya'dan önce biraz geçmişe gidelim dedim... (Fotoğrafları yana kaydır)</p>
+        
+        <div class="photo-gallery">
+            <img src="foto1.jpg" alt="Anı 1">
+            <img src="foto2.jpg" alt="Anı 2">
+            <img src="foto3.jpg" alt="Anı 3">
+        </div>
+        
+        <button onclick="goToRadar()">Antalya'ya Doğru</button>
+    </div>
+
+    <!-- 5. EKRAN: ANTALYA RADARI -->
+    <div id="screen-radar" class="container hidden">
+        <h1>Bölüm 3: Afili Yalnızlık</h1>
+        <p>Emre Aydın sesleri yaklaşıyor bebeğim... Ve son sürprize ulaşmak için doğru koordinatlara gitmelisin.</p>
+        <div id="radar-circle">
+            <span id="distance-text">...</span>
+        </div>
+        <p id="radar-status">Konum aranıyor, lütfen GPS izni ver...</p>
+        <button onclick="startRadar()">Radarı Başlat</button>
+    </div>
+
+    <!-- 6. EKRAN: FİNAL SÜRPRİZİ (APPLE MUSIC TASARIMI) -->
+    <div id="screen-success" class="container hidden">
+        <div class="floating-icon">🎧</div>
+        <h1>Hedefe Ulaştın Balım! ❤️</h1>
+        <p>Birlikte daha nice yollara, nice tatillere, nice konserlere... Bu şarkı senin için çalıyor.</p>
+        
+        <!-- Apple Music Özel Çalar -->
+        <div class="apple-music-player">
+            <!-- Kapak fotoğrafı için klasöre album_kapagi.jpg eklemelisin -->
+            <img src="album_kapagi.jpg" class="album-cover" alt="Albüm Kapağı">
+            <p class="song-title">Afili Yalnızlık (Cover)</p>
+            <p class="artist-name">Samed Baran Aras</p>
+            
+            <audio id="custom-audio" src="sarki_kaydin.mp3"></audio>
+            
+            <div class="progress-container">
+                <span id="current-time">0:00</span>
+                <input type="range" id="progress-bar" class="progress-bar" value="0" max="100">
+                <span id="duration-time">0:00</span>
+            </div>
+            
+            <button class="play-btn" id="play-btn" onclick="togglePlay()">▶</button>
+        </div>
+    </div>
+
+    <script>
+        const sifreAntep = "fistikli baklavam"; 
+        const sifreKonya = "sopung kore";       
+        const hedefEnlem = 37.90233189376405; 
+        const hedefBoylam = 32.52182214782665; 
+        const hedefMesafeKm = 3; 
+
+        // --- 2027 EASTER EGG SİSTEMİ ---
+        let eggClicks = 0;
+        function triggerEasterEgg() {
+            eggClicks++;
+            if (eggClicks === 4) {
+                // Dokunsal Geri Bildirim (Destekliyorsa)
+                if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+                alert("✨ Gizli Mesaj Bulundu!\n\nBu oyunun asıl büyük ve hayat boyu sürecek güncellemesi 2027'de, kendi evimizde gelecek... 💍");
+                eggClicks = 0;
+            }
+        }
+
+        // --- ARABA ANİMASYONLU EKRAN GEÇİŞİ ---
+        function switchScreen(fromId, toId, sehirDegisimi = false) {
+            if (sehirDegisimi) {
+                const car = document.getElementById('car-transition');
+                car.classList.remove('hidden');
+                car.classList.add('drive');
+                
+                // Araba tam ortadayken ekranı değiştir
+                setTimeout(() => {
+                    document.getElementById(fromId).classList.add('hidden');
+                    document.getElementById(toId).classList.remove('hidden');
+                }, 750);
+
+                // Animasyon bitince arabayı gizle
+                setTimeout(() => {
+                    car.classList.remove('drive');
+                    car.classList.add('hidden');
+                }, 1500);
+            } else {
+                document.getElementById(fromId).classList.add('hidden');
+                document.getElementById(toId).classList.remove('hidden');
+            }
+        }
+
+        const temalar = {
+            antep: ['🥜', '🍯', '🍰', '😋', '🍽️', '🥐'],
+            konya: ['🍜', '🍣', '🥢', '🍙', '🥟', '🍱'],
+            antalya: ['🌴', '🏖️', '🎸', '🎶', '🎤', '🍹', '🌊']
+        };
+
+        function arkaPlaniGuncelle(sehir) {
+            const container = document.getElementById('background-emojis');
+            container.innerHTML = ''; 
+            const emojiler = temalar[sehir];
+            for(let i = 0; i < 15; i++) {
+                let el = document.createElement('div');
+                el.className = 'floating-emoji';
+                el.innerText = emojiler[Math.floor(Math.random() * emojiler.length)];
+                el.style.left = Math.random() * 90 + 5 + '%';
+                el.style.fontSize = (Math.random() * 25 + 20) + 'px'; 
+                el.style.animationDuration = (Math.random() * 8 + 10) + 's'; 
+                el.style.animationDelay = (Math.random() * 5) + 's'; 
+                container.appendChild(el);
+            }
+        }
+
+        arkaPlaniGuncelle('antep');
+
+        // Şifre ve Dokunsal Geri Bildirim
+        function basariliTitre() {
+            if (navigator.vibrate) navigator.vibrate([100, 50, 100]); // Çift kısa titreşim
+        }
+
+        function checkAntepPassword() {
+            const girilenSifre = document.getElementById('password-antep-input').value.toLowerCase().trim();
+            if (girilenSifre === sifreAntep) {
+                basariliTitre();
+                switchScreen('screen-password-antep', 'screen-gaziantep');
+            } else {
+                if (navigator.vibrate) navigator.vibrate(300); // Hata titreşimi
+                document.getElementById('error-antep-msg').style.display = 'block';
+            }
+        }
+
+        function goToKonyaPassword() {
+            arkaPlaniGuncelle('konya');
+            switchScreen('screen-gaziantep', 'screen-password-konya', true); // true = Araba animasyonunu çalıştır
+        }
+
+        function checkKonyaPassword() {
+            const girilenSifre = document.getElementById('password-konya-input').value.toLowerCase().trim();
+            if (girilenSifre === sifreKonya) {
+                basariliTitre();
+                switchScreen('screen-password-konya', 'screen-konya-gallery');
+            } else {
+                if (navigator.vibrate) navigator.vibrate(300);
+                document.getElementById('error-konya-msg').style.display = 'block';
+            }
+        }
+
+        function goToRadar() {
+            arkaPlaniGuncelle('antalya');
+            switchScreen('screen-konya-gallery', 'screen-radar', true); // Araba animasyonu çalışsın
+        }
+
+        function startRadar() {
+            if (navigator.geolocation) {
+                document.getElementById('radar-status').innerText = "Uyduya bağlanılıyor...";
+                navigator.geolocation.watchPosition(updatePosition, handleError, { enableHighAccuracy: true });
+            } else {
+                alert("Telefonun konum bulmayı desteklemiyor.");
+            }
+        }
+
+        function updatePosition(position) {
+            const distance = calculateDistance(position.coords.latitude, position.coords.longitude, hedefEnlem, hedefBoylam);
+            const radarCircle = document.getElementById('radar-circle');
+
+            if (distance <= hedefMesafeKm) {
+                basariliTitre();
+                switchScreen('screen-radar', 'screen-success');
+            } else {
+                document.getElementById('distance-text').innerText = distance.toFixed(1) + " km";
+                document.getElementById('radar-status').innerHTML = "Doğru yoldasın, yaklaşmaya devam et!";
+                
+                // Yaklaştıkça kalp atışı efekti ve titreşim
+                if(distance < 1.5) {
+                    radarCircle.classList.add('heartbeat');
+                    if (navigator.vibrate) navigator.vibrate([50, 50, 50]); 
+                } else {
+                    radarCircle.classList.remove('heartbeat');
+                }
+            }
+        }
+
+        function handleError(error) { document.getElementById('radar-status').innerText = "Konum alınamadı."; }
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; const dLat = (lat2 - lat1) * Math.PI / 180; const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+        }
+
+        // --- APPLE MUSIC PLAYER KONTROLLERİ ---
+        const audio = document.getElementById('custom-audio');
+        const playBtn = document.getElementById('play-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationTimeEl = document.getElementById('duration-time');
+
+        function togglePlay() {
+            if (audio.paused) {
+                audio.play();
+                playBtn.innerHTML = '⏸';
+                playBtn.style.paddingLeft = '0';
+            } else {
+                audio.pause();
+                playBtn.innerHTML = '▶';
+                playBtn.style.paddingLeft = '5px';
+            }
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            const progressPercent = (audio.currentTime / audio.duration) * 100;
+            progressBar.value = progressPercent;
+            currentTimeEl.innerText = formatTime(audio.currentTime);
+        });
+
+        audio.addEventListener('loadedmetadata', () => {
+            durationTimeEl.innerText = formatTime(audio.duration);
+        });
+
+        progressBar.addEventListener('input', (e) => {
+            const seekTime = (e.target.value / 100) * audio.duration;
+            audio.currentTime = seekTime;
+        });
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const min = Math.floor(seconds / 60);
+            const sec = Math.floor(seconds % 60);
+            return `${min}:${sec < 10 ? '0' + sec : sec}`;
+        }
+    </script>
+</body>
+</html>
